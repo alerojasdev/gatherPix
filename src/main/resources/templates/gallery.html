@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <title>Galería de Recuerdos</title>
+    <style>
+        :root {
+          --bg-color: #f9f6f2;
+          --text-color: #333;
+          --primary: #a6795a;
+          --light: #e5dcd2;
+          --gold: #FFD700;
+          --cream: #fffaf0;
+          --brown: #72541a;
+          --border: #d4c7a3;
+          --hover-brown: #a8996c;
+          --button-bg: #c2b280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* --- Estilos del Body y Fondo --- */
+        body {
+            margin: 0;
+            padding: 0.5rem;
+            font-family: 'Georgia', serif;
+            background-color: #7c7c42;
+            background-image: url('/uploads/fondo/fondo.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            z-index: 0;
+        }
+
+        /* --- Corazones de Fondo (Fireworks) --- */
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .fireworks div {
+            position: absolute;
+            background: var(--heart-color, red); /* Cambiado a heart-color */
+            /* Forma de corazón usando clip-path */
+            clip-path: path("M10 3.33Q10 0 13.33 0T20 3.33Q20 6.66 10 20Q0 6.66 0 3.33T6.66 0T10 3.33Z");
+            animation: twinkle 6s ease-in-out infinite,
+                       fadeAndMove 6s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes fadeAndMove {
+            0% {
+                transform: scale(0.2) translate(0, 0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(1) translate(calc(var(--x) * 2), calc(var(--y) * 2));
+                opacity: 0;
+            }
+        }
+
+        /* --- Contenedor Principal --- */
+        .main-content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1300px;
+            margin: 1rem auto;
+            padding: 0 0.5rem;
+        }
+
+        /* --- Contenedor del Título --- */
+        .title-container {
+            background-color: var(--cream);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(139, 121, 78, 0.2);
+            border: 2px solid var(--border);
+            text-align: center;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .title-container h1 {
+            color: var(--brown);
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin: 0;
+            font-style: italic;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* --- Contenedor de la Galería --- */
+        .gallery-container {
+          background: var(--cream);
+          border-radius: 12px;
+          padding: 1rem;
+          margin: 0 auto;
+          box-shadow: 0 4px 12px rgba(139, 121, 78, 0.2);
+          border: 2px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+        }
+
+        .gallery {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+          gap: 0.75rem;
+          width: 100%;
+          justify-items: center;
+        }
+
+        .media-item {
+          width: 100%;
+          max-width: 200px;
+          aspect-ratio: 1;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+          cursor: pointer;
+          border: 1px solid var(--button-bg);
+          position: relative;
+        }
+
+        .media-item:hover {
+          transform: scale(1.03);
+          box-shadow: 0 6px 12px rgba(139, 121, 78, 0.3);
+        }
+
+        .media-item img,
+        .media-item video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .back-button {
+          display: inline-block;
+          text-align: center;
+          margin: 1.5rem auto 0.5rem;
+          color: var(--brown);
+          font-weight: bold;
+          text-decoration: none;
+          font-size: clamp(1rem, 3vw, 1.1rem);
+          font-style: italic;
+          transition: color 0.3s ease;
+          padding: 0.5rem 1rem;
+          border-radius: 6px;
+          background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .back-button:hover {
+            color: var(--hover-brown);
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- Modal --- */
+        .modal {
+          display: none;
+          position: fixed;
+          z-index: 1000;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.9);
+          justify-content: center;
+          align-items: center;
+          padding: 1rem;
+        }
+
+        .modal-inner {
+          position: relative;
+          max-width: 95%;
+          max-height: 90vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .modal-content {
+          max-width: 100%;
+          max-height: 75vh;
+          border-radius: 8px;
+          box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+          object-fit: contain;
+        }
+
+        .modal-close {
+          position: absolute;
+          top: -15px;
+          right: -15px;
+          background: var(--button-bg);
+          color: white;
+          border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          font-size: 1.5rem;
+          line-height: 34px;
+          text-align: center;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+          transition: background-color 0.3s;
+          border: none;
+          z-index: 1001;
+        }
+
+        .modal-close:hover {
+            background-color: var(--hover-brown);
+        }
+
+        .modal-actions {
+          display: flex;
+          gap: 1rem;
+          justify-content: center;
+          flex-wrap: wrap;
+          width: 100%;
+        }
+
+        .modal-button {
+          background-color: var(--button-bg);
+          color: white;
+          padding: 0.75rem 1.25rem;
+          border: none;
+          border-radius: 6px;
+          font-size: 0.95rem;
+          cursor: pointer;
+          text-decoration: none;
+          transition: background-color 0.3s;
+          min-width: 100px;
+          text-align: center;
+        }
+
+        .modal-button:hover {
+          background-color: var(--hover-brown);
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        /* --- Media Queries Responsivos --- */
+
+        /* Tablets grandes y laptops pequeñas */
+        @media (max-width: 1024px) {
+            .main-content-wrapper {
+                max-width: 95%;
+                padding: 0 1rem;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 1rem;
+            }
+        }
+
+        /* Tablets */
+        @media (max-width: 768px) {
+            body {
+                padding: 0.25rem;
+            }
+
+            .main-content-wrapper {
+                margin: 0.5rem auto;
+            }
+
+            .title-container {
+                padding: 1rem;
+                margin-bottom: 0.75rem;
+                border-radius: 10px;
+            }
+
+            .gallery-container {
+                padding: 0.75rem;
+                border-radius: 10px;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 0.75rem;
+            }
+        }
+
+        /* Smartphones grandes */
+        @media (max-width: 480px) {
+            body {
+                padding: 0.15rem;
+            }
+
+            .title-container {
+                padding: 0.75rem 1rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .gallery-container {
+                padding: 0.5rem;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                gap: 0.5rem;
+            }
+
+            .media-item {
+                border-radius: 6px;
+            }
+
+            .back-button {
+                margin: 1rem auto 0.25rem;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.95rem;
+            }
+
+            .modal-close {
+                top: -10px;
+                right: -10px;
+                width: 32px;
+                height: 32px;
+                font-size: 1.3rem;
+                line-height: 30px;
+            }
+
+            .modal-actions {
+                gap: 0.5rem;
+            }
+
+            .modal-button {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+                min-width: 80px;
+            }
+        }
+
+        /* Smartphones pequeños */
+        @media (max-width: 360px) {
+            .title-container {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .gallery-container {
+                padding: 0.4rem;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+                gap: 0.4rem;
+            }
+
+            .media-item {
+                border-radius: 4px;
+            }
+
+            .modal-content {
+                max-height: 70vh;
+            }
+
+            .modal-close {
+                width: 28px;
+                height: 28px;
+                font-size: 1.2rem;
+                line-height: 26px;
+            }
+
+            .modal-button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+                min-width: 70px;
+            }
+        }
+
+        /* Pantallas muy pequeñas */
+        @media (max-width: 320px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+                gap: 0.3rem;
+            }
+
+            .title-container {
+                padding: 0.4rem 0.6rem;
+            }
+
+            .gallery-container {
+                padding: 0.3rem;
+            }
+        }
+
+        /* Orientación horizontal en móviles */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .main-content-wrapper {
+                margin: 0.25rem auto;
+            }
+
+            .title-container {
+                padding: 0.5rem 1rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .gallery-container {
+                padding: 0.5rem;
+            }
+
+            .back-button {
+                margin: 0.75rem auto 0.25rem;
+            }
+
+            .modal-content {
+                max-height: 80vh;
+            }
+        }
+
+        /* Para pantallas de alta densidad */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .media-item img,
+            .media-item video {
+                image-rendering: -webkit-optimize-contrast;
+            }
+        }
+
+        /* Mejoras de accesibilidad */
+        @media (prefers-reduced-motion: reduce) {
+            .media-item {
+                transition: none;
+            }
+
+            .fireworks div {
+                animation: none !important;
+            }
+
+            .modal-close,
+            .modal-button,
+            .back-button {
+                transition: none;
+            }
+        }
+
+        /* Modo oscuro */
+        @media (prefers-color-scheme: dark) {
+            .title-container,
+            .gallery-container {
+                background-color: rgba(255, 250, 240, 0.95);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="fireworks" id="fireworks"></div>
+
+<div class="main-content-wrapper">
+    <div class="title-container">
+        <h1>Galería de Recuerdos</h1>
+    </div>
+
+    <div class="gallery-container">
+        <div class="gallery">
+            <div class="media-item" th:each="file : ${mediaFiles}">
+                <img th:if="${file.fileType == 'image'}"
+                     th:src="${file.thumbnailPath}"
+                     th:alt="${file.originalFileName}"
+                     th:data-full-src="@{'/uploads/' + ${file.storedFileName}}"
+                     onclick="openMediaModal(this, 'image')"
+                     loading="lazy">
+
+                <video th:if="${file.fileType == 'video'}"
+                       th:src="@{'/uploads/' + ${file.storedFileName}}"
+                       th:poster="${file.thumbnailPath != null ? file.thumbnailPath : '/images/video_placeholder.png'}"
+                       th:data-full-src="@{'/uploads/' + ${file.storedFileName}}"
+                       onclick="openMediaModal(this, 'video')"
+                       preload="metadata"
+                       muted
+                       loop
+                       playsinline>
+                    Tu navegador no soporta el elemento de video.
+                </video>
+            </div>
+        </div>
+
+        <a class="back-button" th:href="@{/app}">← Volver</a>
+    </div>
+</div>
+
+<div id="mediaModal" class="modal">
+    <div class="modal-inner">
+        <button class="modal-close" onclick="closeMediaModal()" aria-label="Cerrar">&times;</button>
+        <img class="modal-content" id="modalImage" style="display: none;" loading="lazy">
+        <video class="modal-content" id="modalVideo" controls style="display: none;" playsinline></video>
+        <div class="modal-actions">
+            <a id="downloadButton" href="#" download class="modal-button">⬇ Descargar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mediaModal = document.getElementById('mediaModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalVideo = document.getElementById('modalVideo');
+    const downloadButton = document.getElementById('downloadButton');
+    // Se ha eliminado la referencia a shareButton
+
+    function openMediaModal(element, type) {
+      const fullSrc = element.getAttribute('data-full-src');
+      modalImage.style.display = 'none';
+      modalVideo.style.display = 'none';
+      modalVideo.pause();
+      modalVideo.currentTime = 0;
+
+      downloadButton.href = fullSrc;
+      downloadButton.download = fullSrc.split('/').pop();
+
+      // Se ha eliminado toda la lógica del botón de compartir
+
+      if (type === 'image') {
+        modalImage.src = fullSrc;
+        modalImage.style.display = 'block';
+      } else if (type === 'video') {
+        modalVideo.src = fullSrc;
+        modalVideo.style.display = 'block';
+        modalVideo.play().catch(() => {
+          // Si no se puede reproducir automáticamente, no pasa nada
+        });
+      }
+
+      mediaModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden'; // Prevenir scroll del fondo
+    }
+
+    function closeMediaModal() {
+      mediaModal.style.display = 'none';
+      modalVideo.pause();
+      modalVideo.currentTime = 0;
+      document.body.style.overflow = 'auto'; // Restaurar scroll
+    }
+
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function(event) {
+      if (event.target === mediaModal) {
+        closeMediaModal();
+      }
+    }
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && mediaModal.style.display === 'flex') {
+        closeMediaModal();
+      }
+    });
+
+    // --- Script para los Corazones ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const fireworks = document.getElementById('fireworks');
+        // Tonos de rosa y rojo para los corazones
+        const colors = ['#FFC0CB', '#FF69B4', '#FF1493', '#DC143C', '#C71585'];
+
+        // Reducir efectos en dispositivos móviles para mejor rendimiento
+        const isMobile = window.innerWidth <= 768;
+        const heartInterval = isMobile ? 300 : 150; // Intervalo para corazones
+
+        function createHeart() { // Cambiado a createHeart
+            const heart = document.createElement('div'); // Cambiado a heart
+            // Tamaño aleatorio entre 10px y 25px
+            const size = Math.random() * (isMobile ? 12 : 15) + (isMobile ? 8 : 10);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const duration = Math.random() * 4 + 4;
+
+            heart.style.width = `${size}px`;
+            heart.style.height = `${size}px`;
+            heart.style.setProperty('--heart-color', color); // Cambiado a heart-color
+            heart.style.setProperty('--x', `${Math.random() * 400 - 200}px`);
+            heart.style.setProperty('--y', `${Math.random() * 400 - 200}px`);
+            heart.style.left = `${Math.random() * 100}%`;
+            heart.style.top = `${Math.random() * 100}%`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.animationDelay = `${Math.random() * 2}s`;
+
+            fireworks.appendChild(heart); // Cambiado a heart
+
+            heart.addEventListener('animationend', () => { // Cambiado a heart
+                if (heart.parentNode) { // Cambiado a heart
+                    heart.remove(); // Cambiado a heart
+                }
+            });
+        }
+
+        // Generar corazones con intervalo ajustado según el dispositivo
+        setInterval(createHeart, heartInterval); // Cambiado a createHeart y heartInterval
+
+        // Limpiar corazones periódicamente para evitar acumulación
+        setInterval(() => {
+            const hearts = fireworks.children; // Cambiado a hearts
+            if (hearts.length > 50) { // Cambiado a hearts
+                for (let i = 0; i < 10; i++) {
+                    if (hearts[i]) hearts[i].remove(); // Cambiado a hearts
+                }
+            }
+        }, 5000);
+    });
+
+    // Optimización para touch devices
+    if ('ontouchstart' in window) {
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    }
+</script>
+
+</body>
+</html>
