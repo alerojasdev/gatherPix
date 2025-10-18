@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
@@ -18,6 +19,9 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
+import java.awt.Image;
 
 @Service
 public class MediaFileService {
@@ -58,21 +62,41 @@ public class MediaFileService {
             Files.createDirectories(thumbnailDir);
         }
 
+        String fileType = getFileType(file.getContentType());
+
+        // ----------------- NUEVO BLOQUE: Hash perceptual -----------------
+        String hashString = null;
+        if ("image".equals(fileType)) {
+            BufferedImage bufferedImage = ImageIO.read(file.getInputStream());
+            if (bufferedImage == null) {
+                throw new IOException("El archivo no es una imagen válida");
+            }
+
+            hashString = generatePerceptualHash(bufferedImage);
+
+            // Verificar duplicado
+            if (mediaFileRepository.existsByHash(hashString)) {
+                throw new IOException("Imagen duplicada detectada: " + file.getOriginalFilename());
+            }
+        }
+        // -----------------------------------------------------------------
+
         // Guardar archivo original
         Files.copy(file.getInputStream(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
 
+        // Crear la entidad
         MediaFile media = new MediaFile();
         media.setId(uuid);
         media.setOriginalFileName(originalFileName);
         media.setStoredFileName(storedFileName);
         media.setFilePath("/uploads/" + storedFileName);
-        media.setFileType(getFileType(file.getContentType()));
+        media.setFileType(fileType);
         media.setMimeType(file.getContentType());
         media.setUploaderName(uploader);
         media.setFileSize(file.getSize());
         media.setUploadedAt(LocalDateTime.now());
+        media.setHash(hashString); // Guardar hash perceptual
 
-        String fileType = getFileType(file.getContentType());
         String thumbnailName = uuid + "_thumb.jpg";
         Path thumbnailPath = thumbnailDir.resolve(thumbnailName);
 
@@ -83,7 +107,6 @@ public class MediaFileService {
                     .toFile(thumbnailPath.toFile());
             media.setThumbnailPath("/uploads/thumbnails/" + thumbnailName);
         } else if ("video".equals(fileType)) {
-            // Opción B: usar imagen placeholder desde resources/static/images
             URL resource = getClass().getClassLoader().getResource("static/images/video_placeholder.png");
             if (resource != null) {
                 try (InputStream placeholderStream = resource.openStream()) {
@@ -102,6 +125,7 @@ public class MediaFileService {
         mediaFileRepository.save(media);
     }
 
+
     public List<MediaFile> getAllMediaFiles() {
         return mediaFileRepository.findAll();
     }
@@ -112,4 +136,35 @@ public class MediaFileService {
         if (mimeType.startsWith("video")) return "video";
         return "other";
     }
+
+    private String generatePerceptualHash(BufferedImage image) {
+        // 1. Redimensionar la imagen a 8x8
+        int width = 8;
+        int height = 8;
+        Image scaled = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        BufferedImage gray = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
+        Graphics2D g2d = gray.createGraphics();
+        g2d.drawImage(scaled, 0, 0, null);
+        g2d.dispose();
+
+        // 2. Calcular promedio de brillo
+        long sum = 0;
+        int[] pixels = new int[width * height];
+        gray.getRGB(0, 0, width, height, pixels, 0, width);
+        for (int pixel : pixels) {
+            int grayValue = pixel & 0xff; // imagen en escala de grises
+            sum += grayValue;
+        }
+        int avg = (int) (sum / pixels.length);
+
+        // 3. Generar hash: 1 si pixel > promedio, 0 si pixel <= promedio
+        StringBuilder hash = new StringBuilder();
+        for (int pixel : pixels) {
+            int grayValue = pixel & 0xff;
+            hash.append(grayValue > avg ? "1" : "0");
+        }
+
+        return hash.toString();
+    }
+
 }

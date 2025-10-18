@@ -485,6 +485,11 @@
     </div>
 
     <div class="gallery-container">
+        <!-- Mensaje de imágenes duplicadas -->
+        <div id="duplicateMessage" th:if="${duplicateMessage}" class="alert alert-warning"
+             style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba;">
+            <p th:utext="${duplicateMessage}"></p>
+        </div>
         <div class="gallery">
             <div class="media-item" th:each="file : ${mediaFiles}">
                 <img th:if="${file.fileType == 'image'}"
@@ -632,6 +637,20 @@
     if ('ontouchstart' in window) {
         document.addEventListener('touchstart', function() {}, {passive: true});
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const msg = document.getElementById('duplicateMessage');
+        if (msg) {
+            // Mostrar mensaje y luego ocultar después de 5 segundos
+            setTimeout(() => {
+                msg.style.transition = 'opacity 1s ease';
+                msg.style.opacity = '0';
+                // Opcional: remover del DOM después de la animación
+                setTimeout(() => msg.remove(), 1000);
+            }, 5000); // 5000ms = 5 segundos
+        }
+    });
+
 </script>
 
 </body>

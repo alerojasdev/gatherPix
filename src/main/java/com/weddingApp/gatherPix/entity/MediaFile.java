@@ -51,6 +51,9 @@ public class MediaFile {
     @Column(name = "uploaded_at", nullable = false)
     private LocalDateTime uploadedAt;
 
+    @Column(name = "hash", length = 64, unique = true)
+    private String hash;
+
     // --- Getters y Setters ---
 
     public String getId() {
@@ -157,6 +160,10 @@ public class MediaFile {
         this.uploadedAt = uploadedAt;
     }
 
+    public String getHash() {return hash;}
+
+    public void setHash(String hash) {this.hash = hash;}
+
     @Override
     public String toString() {
         return "MediaFile{" +
@@ -173,6 +180,7 @@ public class MediaFile {
                 ", duration=" + duration +
                 ", uploaderName='" + uploaderName + '\'' +
                 ", uploadedAt=" + uploadedAt +
+                ", hash='" + hash + '\'' +
                 '}';
     }
 }
