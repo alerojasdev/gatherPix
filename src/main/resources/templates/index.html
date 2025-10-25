@@ -1,333 +1,292 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Great+Vibes&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recuerdos de Diego & Ruth</title>
+
+    <!-- TailwindCSS y FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
     <style>
-        * {
-            box-sizing: border-box;
+        ::-webkit-scrollbar { display: none; }
+        body { font-family: 'Poppins', sans-serif; }
+        .dancing { font-family: 'Dancing Script', cursive; }
+        .progress-container {
+          transition: opacity 0.4s ease, transform 0.3s ease;
         }
-
-        body {
-            margin: 0;
-            font-family: 'Georgia', serif;
-            background-color: #7c7c42;
-            background-image: url('/uploads/fondo/fondo.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .container {
-            background-color: #fffaf0;
-            padding: 2rem;
-            border-radius: 16px;
-            box-shadow: 0 6px 16px rgba(139, 121, 78, 0.2);
-            width: 90%;
-            max-width: 440px;
-            border: 2px solid #d4c7a3;
-            position: relative;
-            z-index: 10;
-        }
-
-        h1 {
-            text-align: center;
-            color: #72541a;
-            margin-bottom: 0.5rem;
-            font-size: 1.5rem;
-            font-style: italic;
-        }
-
-        h2 {
-            text-align: center;
-            color: #72541a;
-            margin-top: 0;
-            margin-bottom: 1.5rem;
-            font-size: 3rem;
-            font-style: italic;
-            font-family: 'Great Vibes', cursive;
-        }
-
-        .message {
-            text-align: center;
-            color: #6e714d;
-            font-style: italic;
-            margin-bottom: 1.5rem;
-            font-size: 1rem;
-            padding: 0.5rem 1rem;
-            border-left: 4px solid #c2b280;
-            border-right: 4px solid #c2b280;
-            background-color: #fdfaf4;
-            border-radius: 10px;
-        }
-
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        input[type="text"] {
-            padding: 0.8rem;
-            border: 1px solid #c2b280;
-            border-radius: 8px;
-            font-size: 1rem;
-            background-color: #fffef9;
-        }
-
-        input[type="text"]::placeholder {
-            color: #998f71;
-        }
-
-        .custom-file {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px dashed #c2b280;
-            border-radius: 10px;
-            padding: 1rem;
-            cursor: pointer;
-            background-color: #fdfaf4;
-            color: #8b7b4f;
-            font-style: italic;
-            font-size: 1rem;
-            transition: background-color 0.3s ease;
-        }
-
-        .custom-file:hover {
-            background-color: #f3efe5;
-        }
-
-        .custom-file-icon-wrapper {
-            position: relative;
-            width: 20px;
-            height: 16px;
-            margin-right: 0.5rem;
-        }
-
-        .custom-file-icon {
-            width: 20px;
-            height: 16px;
-            border: 2px solid #8b7b4f;
-            border-radius: 2px;
-            position: absolute;
-            top: 0;
-            left: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .custom-file-icon::before {
-            content: '';
-            position: absolute;
-            top: -6px;
-            left: 4px;
-            width: 12px;
-            height: 6px;
-            background-color: #8b7b4f;
-            border-radius: 3px 3px 0 0;
-        }
-
-        .custom-file-checkmark {
-            display: none;
-            width: 20px;
-            height: 16px;
-            position: absolute;
-            top: 0;
-            left: 0;
-            transform: scale(0.9);
-            opacity: 0;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        .custom-file-checkmark::before {
-            content: '';
-            position: absolute;
-            width: 6px;
-            height: 10px;
-            border: solid #6e714d;
-            border-width: 0 3px 3px 0;
-            transform: rotate(45deg);
-            top: 0px;
-            left: 7px;
-        }
-
-        .custom-file.file-selected .custom-file-icon {
-            opacity: 0;
-        }
-
-        .custom-file.file-selected .custom-file-checkmark {
-            display: block;
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .custom-file input[type="file"] {
-            display: none;
-        }
-
-        button {
-            padding: 0.9rem;
-            background-color: #c2b280;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-            opacity: 0;
-            transform: translateY(10px);
-            pointer-events: none;
-        }
-
-        button:hover {
-            background-color: #a8996c;
-        }
-
-        button.show-button {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: all;
-        }
-
-        .gallery-link {
-            text-align: center;
-            margin-top: 1.2rem;
-        }
-
-        .gallery-link a {
-            text-decoration: none;
-            color: #8b7b4f;
-            font-weight: bold;
-            font-style: italic;
-        }
-
-        /* Estilos para los corazones */
-        .fireworks {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-        .fireworks div {
-            position: absolute;
-            background: var(--heart-color, red);
-            /* Forma de corazón usando clip-path */
-            clip-path: path("M10 3.33Q10 0 13.33 0T20 3.33Q20 6.66 10 20Q0 6.66 0 3.33T6.66 0T10 3.33Z");
-            animation: twinkle 6s ease-in-out infinite, /* Duración de parpadeo */
-                       fadeAndMove 6s ease-out forwards; /* Duración total de movimiento y fade */
-            opacity: 0;
-        }
-
-        /* Animación de parpadeo */
-        @keyframes twinkle {
-            0%, 100% { opacity: 0; }
-            50% { opacity: 1; } /* Opacidad máxima */
-        }
-
-        /* Animación para aparecer, moverse y desaparecer (para corazones sutiles) */
-        @keyframes fadeAndMove {
-            0% {
-                transform: scale(0.2) translate(0, 0);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.9; /* Mayor opacidad al aparecer */
-            }
-            100% {
-                transform: scale(1) translate(calc(var(--x) * 2), calc(var(--y) * 2)); /* Escala final un poco más grande */
-                opacity: 0;
-            }
+        .progress-bar {
+          transition: width 0.3s ease-in-out;
         }
     </style>
+
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                olive: {
+                  50: '#faf9f5',
+                  100: '#f3f1e6',
+                  200: '#e2e0cc',
+                  300: '#c9c7a8',
+                  400: '#b0ae84',
+                  500: '#989665',
+                  600: '#7b7a4d',
+                  700: '#5e5d38',
+                  800: '#414123',
+                  900: '#252510'
+                }
+              }
+            }
+          }
+        }
+    </script>
 </head>
-<body>
-<div class="fireworks" id="fireworks"></div>
-<div class="container">
-    <h1>Recuerdos de</h1>
-    <h2>Diego & Ruth</h2>
-    <div class="message">Ayúdanos a recordar este gran día</div>
-    <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
-        <input type="text" name="uploader" placeholder="Tu nombre" required>
-        <label class="custom-file" for="fileInput">
-            <span class="custom-file-icon-wrapper">
-                <span class="custom-file-icon"></span>
-                <span class="custom-file-checkmark"></span>
-            </span>
-            <span id="fileLabelText">Seleccionar fotos / videos</span>
-            <input type="file" name="files" id="fileInput" multiple required accept="image/*,video/*">
-        </label>
-        <button type="submit" id="uploadButton">Subir recuerdos</button>
-    </form>
-    <div class="gallery-link">
-        <a th:href="@{/gallery}">Ver galería</a>
+
+<body class="bg-gradient-to-br from-olive-50 via-olive-100 to-olive-200">
+
+<div id="mobile-container" class="max-w-sm mx-auto bg-white min-h-screen relative overflow-hidden border border-olive-200 rounded-2xl shadow-md">
+
+    <!-- Header -->
+    <div id="header" class="relative h-48 bg-gradient-to-br from-olive-600 via-olive-500 to-olive-400 overflow-hidden rounded-b-3xl">
+        <div class="absolute inset-0 bg-black bg-opacity-10"></div>
+        <div class="absolute top-0 left-0 w-32 h-32 bg-white bg-opacity-10 rounded-full -translate-x-16 -translate-y-16"></div>
+        <div class="absolute top-12 right-0 w-24 h-24 bg-white bg-opacity-10 rounded-full translate-x-12"></div>
+        <div class="absolute bottom-0 left-1/2 w-40 h-40 bg-white bg-opacity-5 rounded-full -translate-x-1/2 translate-y-20"></div>
+
+        <div class="relative z-10 flex flex-col items-center justify-center h-full text-white px-6">
+            <img th:src="@{/images/logo.png}" alt="Logo de Ruth & Diego" class="w-20 h-20 mb-3 opacity-90">
+            <h1 class="dancing text-4xl font-bold text-center mb-1">Ruth & Diego</h1>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="px-6 py-8 space-y-6">
+
+        <div id="welcome-section" class="text-center space-y-3">
+            <h2 class="text-xl font-semibold text-olive-700">¡Gracias por acompañarnos!</h2>
+            <p class="text-olive-600 text-sm leading-relaxed">
+                Ayúdanos a crear un álbum inolvidable compartiendo tus fotos y videos favoritos de nuestra boda.
+            </p>
+        </div>
+
+        <!-- Formulario de subida -->
+        <form th:action="@{/upload}" method="post" enctype="multipart/form-data" id="uploadForm" class="space-y-6">
+
+            <div id="guest-info" class="space-y-4">
+                <div class="space-y-2">
+                    <label for="uploader" class="block text-sm font-medium text-olive-700">Tu nombre</label>
+                    <input
+                            type="text"
+                            id="uploader"
+                            name="uploader"
+                            placeholder="Escribe tu nombre completo"
+                            required
+                            class="w-full px-4 py-3 border border-olive-200 rounded-xl focus:ring-2 focus:ring-olive-300 focus:border-transparent transition-all duration-200 text-sm"
+                    >
+                </div>
+            </div>
+
+            <div id="photo-upload" class="space-y-4">
+                <label class="block text-sm font-medium text-olive-700">Selecciona tus fotos o videos</label>
+
+                <div class="border-2 border-dashed border-olive-300 rounded-xl p-8 text-center bg-olive-50">
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 bg-olive-100 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-camera text-olive-600 text-2xl"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-sm font-medium text-olive-700">Toca para subir</p>
+                            <p class="text-xs text-olive-500">Máximo 10 archivos por envío</p>
+                        </div>
+                        <input
+                                type="file"
+                                id="fileInput"
+                                name="files"
+                                multiple
+                                required
+                                accept="image/*,video/*"
+                                class="hidden"
+                        >
+                        <button
+                                type="button"
+                                onclick="document.getElementById('fileInput').click()"
+                                class="inline-flex items-center px-4 py-2 bg-olive-600 text-white rounded-lg text-sm font-medium hover:bg-olive-700 transition-colors"
+                        >
+                            <i class="fas fa-plus mr-2"></i>
+                            Seleccionar archivos
+                        </button>
+                    </div>
+                </div>
+
+                <div id="selectedFiles" class="hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-medium text-olive-700">Archivos seleccionados</span>
+                        <span class="text-xs text-olive-500" id="photo-count">0 archivos</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2" id="photo-preview"></div>
+                </div>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div id="progressContainer" class="hidden progress-container mt-4 bg-olive-100 rounded-full h-3 overflow-hidden shadow-inner">
+                <div id="progressBar" class="progress-bar bg-gradient-to-r from-olive-500 to-olive-600 h-3 w-0"></div>
+            </div>
+
+            <button
+                    type="submit"
+                    id="uploadBtn"
+                    class="w-full bg-gradient-to-r from-olive-600 to-olive-700 text-white py-4 rounded-xl font-semibold text-sm hover:from-olive-700 hover:to-olive-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            >
+                <i class="fas fa-upload mr-2"></i>
+                Subir archivos
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div id="divider" class="flex items-center space-x-4">
+            <div class="flex-1 h-px bg-olive-200"></div>
+            <span class="text-xs text-olive-400 font-medium">O</span>
+            <div class="flex-1 h-px bg-olive-200"></div>
+        </div>
+
+        <!-- Botón galería -->
+        <div id="gallery-section" class="space-y-4">
+            <a
+                    th:href="@{/gallery}"
+                    class="block w-full bg-white border-2 border-olive-300 text-olive-700 py-4 rounded-xl font-semibold text-sm hover:bg-olive-50 transition-all duration-200 shadow-sm hover:shadow-md text-center"
+            >
+                <i class="fas fa-images mr-2"></i>
+                Ver galería de recuerdos
+            </a>
+        </div>
+
     </div>
 </div>
+
+<!-- Scripts -->
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const fileInput = document.getElementById('fileInput');
-        const customFileLabel = document.querySelector('.custom-file');
-        const fileLabelText = document.getElementById('fileLabelText');
-        const uploadButton = document.getElementById('uploadButton');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFiles = document.getElementById('selectedFiles');
+    const photoPreview = document.getElementById('photo-preview');
+    const photoCount = document.getElementById('photo-count');
 
-        fileInput.addEventListener('change', () => {
-            if (fileInput.files.length > 0) {
-                customFileLabel.classList.add('file-selected');
-                fileLabelText.textContent = fileInput.files.length === 1 ? `1 archivo seleccionado: ${fileInput.files[0].name}` : `${fileInput.files.length} archivos seleccionados`;
-                uploadButton.classList.add('show-button');
+    fileInput.addEventListener('change', function(e) {
+      const files = e.target.files;
+
+      if (files.length > 0) {
+        selectedFiles.classList.remove('hidden');
+        photoCount.textContent = `${files.length} archivo${files.length > 1 ? 's' : ''}`;
+
+        photoPreview.innerHTML = '';
+        for (let i = 0; i < Math.min(files.length, 6); i++) {
+          const file = files[i];
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const div = document.createElement('div');
+            div.className = 'relative aspect-square bg-olive-100 rounded-lg overflow-hidden';
+            if (file.type.startsWith('video')) {
+              div.innerHTML = `
+                <video src="${e.target.result}" class="w-full h-full object-cover" muted></video>
+                <div class="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all duration-200"></div>
+              `;
             } else {
-                customFileLabel.classList.remove('file-selected');
-                fileLabelText.textContent = 'Seleccionar fotos / videos';
-                uploadButton.classList.remove('show-button');
+              div.innerHTML = `
+                <img src="${e.target.result}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all duration-200"></div>
+              `;
             }
-        });
-
-        // Animación de corazones
-        const fireworks = document.getElementById('fireworks');
-        // Tonos de rosa y rojo para los corazones
-        const colors = ['#FFC0CB', '#FF69B4', '#FF1493', '#DC143C', '#C71585'];
-
-        function createHeart() {
-            const heart = document.createElement('div');
-            // Tamaño aleatorio entre 10px y 25px
-            const size = Math.random() * 15 + 10;
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            // Duración aleatoria entre 4s y 8s
-            const duration = Math.random() * 4 + 4;
-
-            heart.style.width = `${size}px`;
-            heart.style.height = `${size}px`;
-            heart.style.setProperty('--heart-color', color);
-            heart.style.setProperty('--x', `${Math.random() * 400 - 200}px`);
-            heart.style.setProperty('--y', `${Math.random() * 400 - 200}px`);
-            heart.style.left = `${Math.random() * 100}%`;
-            heart.style.top = `${Math.random() * 100}%`;
-            heart.style.animationDuration = `${duration}s`;
-            heart.style.animationDelay = `${Math.random() * 2}s`;
-
-            fireworks.appendChild(heart);
-
-            heart.addEventListener('animationend', () => {
-                heart.remove();
-            });
+            photoPreview.appendChild(div);
+          };
+          reader.readAsDataURL(file);
         }
 
-        setInterval(createHeart, 150); // Genera un nuevo corazón cada 150 ms (más frecuente)
+        if (files.length > 6) {
+          const moreDiv = document.createElement('div');
+          moreDiv.className = 'aspect-square bg-olive-200 rounded-lg flex items-center justify-center';
+          moreDiv.innerHTML = `<span class="text-sm font-medium text-olive-700">+${files.length - 6}</span>`;
+          photoPreview.appendChild(moreDiv);
+        }
+      }
+    });
+
+    // Manejar subida con barra de progreso y redirección
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const uploadBtn = document.getElementById('uploadBtn');
+      const progressContainer = document.getElementById('progressContainer');
+      const progressBar = document.getElementById('progressBar');
+
+      uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Subiendo...';
+      uploadBtn.disabled = true;
+      progressContainer.classList.remove('hidden');
+      progressBar.style.width = '0%';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', this.action, true);
+
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const percent = (e.loaded / e.total) * 100;
+          progressBar.style.width = percent + '%';
+        }
+      });
+
+      xhr.onload = function() {
+        progressBar.style.width = '100%';
+        uploadBtn.innerHTML = '<i class="fas fa-check mr-2"></i> Subida completa';
+
+        try {
+          const response = JSON.parse(xhr.responseText);
+
+          // Guardar mensaje de duplicados en sessionStorage si existe
+          if (response.duplicateMessage) {
+            sessionStorage.setItem('duplicateMessage', response.duplicateMessage);
+          }
+        } catch (e) {
+          console.error('Error al procesar respuesta:', e);
+        }
+
+        // Limpiar formulario antes de redirigir
+        document.getElementById('uploadForm').reset();
+        photoPreview.innerHTML = '';
+        selectedFiles.classList.add('hidden');
+
+        setTimeout(() => {
+          window.location.href = '/gallery';
+        }, 1000);
+      };
+
+      xhr.onerror = function() {
+        alert('Ocurrió un error al subir los archivos. Intenta nuevamente.');
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = '<i class="fas fa-upload mr-2"></i> Subir archivos';
+        progressContainer.classList.add('hidden');
+      };
+
+      xhr.send(formData);
+    });
+
+    // Forzar actualización si se vuelve con el historial
+    window.addEventListener("pageshow", function(event) {
+      if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
+        window.location.reload();
+      }
+    });
+
+    // Permitir enviar con Enter desde el campo nombre
+    document.getElementById('uploader').addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById('uploadForm').requestSubmit();
+      }
     });
 </script>
+
 </body>
 </html>

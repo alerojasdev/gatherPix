@@ -1,12 +1,14 @@
 package com.weddingApp.gatherPix.service;
 
 import com.weddingApp.gatherPix.entity.MediaFile;
+import com.weddingApp.gatherPix.error.DuplicateImageException;
 import com.weddingApp.gatherPix.repository.MediaFileRepository;
 import net.coobird.thumbnailator.Thumbnails;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
+import org.springframework.scheduling.annotation.Scheduled;
 import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +29,7 @@ import java.awt.Image;
 public class MediaFileService {
 
     private final MediaFileRepository mediaFileRepository;
+    private final VideoProcessingService videoProcessingService;
 
     @Value("${wedding-gallery.upload-path}")
     private String uploadPath;
@@ -34,8 +37,12 @@ public class MediaFileService {
     @Value("${wedding-gallery.thumbnail-path}")
     private String thumbnailPathConfig;
 
-    public MediaFileService(MediaFileRepository mediaFileRepository) {
+    @Value("${wedding-gallery.compressed-path}")
+    private String compressedPathConfig;
+
+    public MediaFileService(MediaFileRepository mediaFileRepository, VideoProcessingService videoProcessingService) {
         this.mediaFileRepository = mediaFileRepository;
+        this.videoProcessingService = videoProcessingService;
     }
 
     public void saveFile(MultipartFile file, String uploader) throws IOException, URISyntaxException {
@@ -76,13 +83,14 @@ public class MediaFileService {
 
             // Verificar duplicado
             if (mediaFileRepository.existsByHash(hashString)) {
-                throw new IOException("Imagen duplicada detectada: " + file.getOriginalFilename());
+                throw new DuplicateImageException("Imagen duplicada detectada: " + file.getOriginalFilename());
             }
         }
-        // -----------------------------------------------------------------
 
         // Guardar archivo original
-        Files.copy(file.getInputStream(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
+        try (InputStream in = file.getInputStream()) {
+            Files.copy(in, destinationPath, StandardCopyOption.REPLACE_EXISTING);
+        }
 
         // Crear la entidad
         MediaFile media = new MediaFile();
@@ -96,6 +104,40 @@ public class MediaFileService {
         media.setFileSize(file.getSize());
         media.setUploadedAt(LocalDateTime.now());
         media.setHash(hashString); // Guardar hash perceptual
+
+        // --- Bloque de videos (HLS y compresión) ---
+        if ("video".equals(fileType)) {
+            Path compressedDir = Paths.get(compressedPathConfig);
+            if (!Files.exists(compressedDir)) {
+                Files.createDirectories(compressedDir);
+            }
+
+            String compressedName = uuid + "_compressed.mp4";
+            Path compressedPath = compressedDir.resolve(compressedName);
+
+            if (isVideoFile(destinationPath)) {
+                try {
+                    videoProcessingService.compressVideo(destinationPath.toFile(), compressedPath.toFile());
+
+                    long originalSize = Files.size(destinationPath);
+                    long compressedSize = Files.size(compressedPath);
+
+                    System.out.println("🎞️ Video comprimido: " + compressedPath +
+                            " (de " + (originalSize / 1024 / 1024) + "MB → " + (compressedSize / 1024 / 1024) + "MB)");
+
+                    // Generar HLS
+                    Path hlsDir = compressedDir.resolve(uuid + "_hls");
+                    videoProcessingService.generateHls(compressedPath.toFile(), hlsDir.toFile());
+
+                    // Guardar rutas HLS en la entidad
+                    media.setHlsPath("/uploads/compressed/" + uuid + "_hls/");
+                    media.setHlsMasterPlaylist("/uploads/compressed/" + uuid + "_hls/index.m3u8");
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
 
         String thumbnailName = uuid + "_thumb.jpg";
         Path thumbnailPath = thumbnailDir.resolve(thumbnailName);
@@ -127,7 +169,15 @@ public class MediaFileService {
 
 
     public List<MediaFile> getAllMediaFiles() {
-        return mediaFileRepository.findAll();
+        List<MediaFile> allFiles = mediaFileRepository.findAll();
+        Path basePath = Paths.get(uploadPath);
+
+        return allFiles.stream()
+                .filter(media -> {
+                    Path filePath = basePath.resolve(Paths.get(media.getStoredFileName()));
+                    return Files.exists(filePath);
+                })
+                .toList();
     }
 
     private String getFileType(String mimeType) {
@@ -165,6 +215,26 @@ public class MediaFileService {
         }
 
         return hash.toString();
+    }
+
+    @Scheduled(fixedRate = 56250) // cada 1 minuto
+    public void cleanupMissingFiles() {
+        List<MediaFile> allFiles = mediaFileRepository.findAll();
+        for (MediaFile media : allFiles) {
+            Path filePath = Paths.get(uploadPath, media.getStoredFileName());
+            if (!Files.exists(filePath)) {
+                mediaFileRepository.delete(media);
+                System.out.println("🗑️ Archivo faltante eliminado de la base: " + media.getStoredFileName());
+            }
+        }
+    }
+    private boolean isVideoFile(Path path) {
+        String fileName = path.getFileName().toString().toLowerCase();
+        return fileName.endsWith(".mp4")
+                || fileName.endsWith(".mov")
+                || fileName.endsWith(".avi")
+                || fileName.endsWith(".mkv")
+                || fileName.endsWith(".webm");
     }
 
 }

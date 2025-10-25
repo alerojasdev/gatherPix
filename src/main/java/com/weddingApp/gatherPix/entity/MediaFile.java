@@ -54,6 +54,12 @@ public class MediaFile {
     @Column(name = "hash", length = 64, unique = true)
     private String hash;
 
+    @Column(name = "hls_path", length = 255)
+    private String hlsPath;
+
+    @Column(name = "hls_master_playlist", length = 255)
+    private String hlsMasterPlaylist;
+
     // --- Getters y Setters ---
 
     public String getId() {
@@ -164,6 +170,14 @@ public class MediaFile {
 
     public void setHash(String hash) {this.hash = hash;}
 
+    public String getHlsPath() {return hlsPath;}
+
+    public void setHlsPath(String hlsPath) {this.hlsPath = hlsPath;}
+
+    public String getHlsMasterPlaylist() {return hlsMasterPlaylist;}
+
+    public void setHlsMasterPlaylist(String hlsMasterPlaylist) {this.hlsMasterPlaylist = hlsMasterPlaylist;}
+
     @Override
     public String toString() {
         return "MediaFile{" +
@@ -181,6 +195,8 @@ public class MediaFile {
                 ", uploaderName='" + uploaderName + '\'' +
                 ", uploadedAt=" + uploadedAt +
                 ", hash='" + hash + '\'' +
+                ", hlsPath='" + hlsPath + '\'' +
+                ", hlsMasterPlaylist='" + hlsMasterPlaylist + '\'' +
                 '}';
     }
 }
